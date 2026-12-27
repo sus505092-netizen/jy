@@ -1,0 +1,24 @@
+# 本地依赖与缓存
+node_modules/
+__pycache__/
+*.py[cod]
+*.log
+.DS_Store
+Thumbs.db
+
+# 本地设置及凭据
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+
+# 需求文档、业务导出和备份
+*.docx
+*.xlsx
+*.csv
+*.zip
+JY-本地备份-*.json
+backups/
+exports/
+

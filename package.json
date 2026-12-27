@@ -1,0 +1,15 @@
+{
+  "name": "jy-logistics-local",
+  "version": "1.0.0",
+  "private": true,
+  "description": "JY国际物流系统离线演示版",
+  "scripts": {
+    "build": "node tools/build.cjs",
+    "test": "node tools/test.cjs",
+    "auditui": "node tools/audit.cjs"
+  },
+  "devDependencies": {
+    "lucide": "1.8.0",
+    "jsdom": "26.1.0"
+  }
+}
