@@ -62,9 +62,9 @@ function toolbar(id){
  const list=a.filter(t=>t!=='更多操作'),has=list.length>6||a.includes('更多操作')
  const canDate=reports[id]||fees.includes(id)
  return '<div class="toolbar">'+list.slice(0,6).map((t,i)=>toolBtn(t,i)).join('')+(has?B('more','','更多操作','ChevronDown'):'')+'<div class="spacer"></div>'+ib('columns','','Columns3','自定义列')+ib('refresh','','RefreshCw','刷新')+'</div>'+
- '<form class="filters" id="filters"><div class="find">'+I('Search')+input('q',st.q,'输入单号或关键词，多个用逗号分隔')+'</div>'+
+ '<form class="filters" id="filters"><div class="find">'+I('Search')+input('q',st.q,'输入单号或关键词，多个用逗号分隔','text','aria-label="查询单号或关键词"')+'</div>'+
  (canDate?input('from',st.from||'','','date','aria-label="开始日期"')+' 至 '+input('to',st.to||'','','date','aria-label="结束日期"'):'')+
- '<button class="btn primary">查询</button>'+B('reset','','重置')+B('expand','','筛选'+(Object.keys(st.filter).length?' ('+Object.keys(st.filter).length+')':''),'ListFilter',st.expand?'tint':'')+(st.expand?'<div class="fieldgrid wide">'+m.fields.map(f=>'<label>'+h(f)+input('f:'+f,st.filter[f],'包含…')).join('')+'</div>':'')+'</form>'
+ '<button class="btn primary">查询</button>'+B('reset','','重置')+button('expand','','筛选'+(Object.keys(st.filter).length?' ('+Object.keys(st.filter).length+')':''),'ListFilter','btn'+(st.expand?' tint':''),'aria-controls="moreFilters" aria-expanded="'+!!st.expand+'"')+'<div id="moreFilters" class="fieldgrid wide" '+(st.expand?'':'hidden')+'>'+m.fields.map(f=>'<label>'+h(f)+input('f:'+f,st.filter[f],'包含…')).join('')+'</div></form>'
 }
 const colList=id=>db.cols[id]||unique(meta[id].fields)
 const canEdit=id=>!reports[id]&&![3,7,9,14,15,16,17,18,23,24,37,40,45,48,61,84,85,95,96,97,98,99,101,102,105,108,114,115,138,143,144,146,147,148,149,150,151,152,175,176,182,209].includes(id)

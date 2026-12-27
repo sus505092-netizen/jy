@@ -125,7 +125,7 @@ function newsView(k){
  modal(o.标题,'<p class="pre">'+h(o.内容)+'</p>',null,'','sm',o.类别+'　'+o.创建时间)
 }
 function closeTab(id){
- opened=opened.filter(i=>i!==id);delete states[id];openPage(id===current?opened.at(-1):current)
+ opened=opened.filter(i=>i!==id);delete states[id];if(id===current)openPage(opened.at(-1));else shell()
 }
 
 document.addEventListener('submit',e=>{
@@ -133,7 +133,7 @@ document.addEventListener('submit',e=>{
  const form=e.target,v=Object.fromEntries(new FormData(form))
  if(form.id==='filters'){
  const s=state();s.q=v.q||'';s.module=v.module||'';s.mark=v.mark||'';s.from=v.from||'';s.to=v.to||''
- if(s.expand)s.filter=Object.fromEntries(Object.entries(v).filter(([k,x])=>k.startsWith('f:')&&x).map(([k,x])=>[k.slice(2),x]))
+ if(form.querySelector('#moreFilters'))s.filter=Object.fromEntries(Object.entries(v).filter(([k,x])=>k.startsWith('f:')&&x).map(([k,x])=>[k.slice(2),x]))
  s.pg=1;s.checked.clear();render()
  }
  if(form.id==='workForm')workSubmit(v)
@@ -164,10 +164,15 @@ document.addEventListener('contextmenu',e=>{
  pop(button('closeOthers',id,'关闭其他页签')+button('closeAll','','关闭全部页签'),el)
 })
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'){$('#popup').innerHTML?closePop():closeModal()}
+ if(e.key==='Escape'){
+  if($('#popup').innerHTML)closePop()
+  else if($('.modal'))closeModal()
+  else hideMenu()
+ }
+ if(e.key==='Tab'&&$('.modal'))trapDialogTab(e)
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'&&!$('#dialogForm')){e.preventDefault();searchBox()}
  if(e.ctrlKey&&e.key==='Enter')e.target.closest('form')?.requestSubmit()
- if(e.key==='Enter'&&e.target.matches('.maplink'))e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))
+ if(['Enter',' '].includes(e.key)&&e.target.matches('.maplink')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
 })
 document.addEventListener('click',e=>{
  let el=e.target.closest('[data-a]'),s=state(),id=current
@@ -177,10 +182,22 @@ document.addEventListener('click',e=>{
  let {a,v,x}=el.dataset,n=+v
  switch(a){
  case 'goto':return openPage(n,x)
- case 'collapse':collapsed=!collapsed;document.body.classList.toggle('expanded',innerWidth<=1080&&!document.body.classList.contains('expanded'));return shell()
+ case 'collapse':
+  if(innerWidth<=1080)document.body.classList.toggle('expanded')
+  else collapsed=!collapsed
+  shell()
+  if(innerWidth<=690&&document.body.classList.contains('expanded'))$('.navrow')?.focus()
+  else $('#top [data-a=collapse]').focus()
+  return
+ case 'looks':return appearanceMenu(el)
+ case 'appearance':setAppearance(v,true);closePop();return $('#top [data-a=looks]').focus()
  case 'close':return closeTab(n)
- case 'closeAll':opened=[0];return openPage(0)
- case 'closeOthers':opened=n?[0,n]:[0];return openPage(n)
+ case 'closeAll':case 'closeOthers':{
+  const target=a==='closeAll'?0:n
+  for(const tab of opened)if(tab&&tab!==target)delete states[tab]
+  opened=target?[0,target]:[0];closePop()
+  return target===current?shell():openPage(target)
+ }
  case 'nav':return fly===n?closePop():navMenu(n)
  case 'sub':return navMenu(0,n)
  case 'dismiss':return closePop()
@@ -194,14 +211,21 @@ document.addEventListener('click',e=>{
  case 'cancel':return closeModal()
  case 'guide':return annotate(n)
  case 'reviewExport':return exportRows(reviewRows(),reviewKeys,'功能核对与修改意见')
- case 'route':case 'latest':s[a]=v;return render()
- case 'city':return openPage(12,'在途',{filter:{目的地:destinations[n],...(s.route&&s.route!=='全部'?{业务类型:s.route}:{})}})
+ case 'route':case 'latest':
+  s[a]=v;render()
+  return document.querySelector('[data-a="'+a+'"].on')?.focus({preventScroll:true})
+ case 'roadList':case 'city':return openPage(12,'在途',{filter:{...(a==='city'?{目的地:destinations[n]}:{}),...(s.route&&s.route!=='全部'?{业务类型:s.route}:{})}})
  case 'order':return details(getRow(v,12),12)
  case 'lookup':return details(getWay(v),12)
  case 'news':return newsView(v)
  case 'section':s.section=v;return render()
  case 'status':s.status=v;s.pg=1;s.checked.clear();return render()
- case 'expand':s.q=$('#filters [name=q]').value;s.expand=!s.expand;return render()
+ case 'expand':
+  s.expand=!s.expand
+  $('#moreFilters').hidden=!s.expand
+  el.setAttribute('aria-expanded',s.expand)
+  el.classList.toggle('tint',s.expand)
+  return
  case 'reset':s.module='';s.mark='';clearQuery();s.expand=false;s.sort='';return render()
  case 'sort':s.dir=s.sort===v?-s.dir:1;s.sort=v;return render()
  case 'page':s.pg=n;return render()

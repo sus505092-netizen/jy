@@ -3,11 +3,11 @@ function spark(nums,i){
  let mx=Math.max(...nums,1),mn=Math.min(...nums)
  let pts=nums.map((a,k)=>[Math.round(k*102/(nums.length-1)),Math.round(33-28*(a-mn)/(mx-mn||1))])
  let d=pts.map(([x,y],k)=>!k?'M0 '+y:' C'+(x-4)+' '+pts[k-1][1]+' '+(x-5)+' '+y+' '+x+' '+y).join('')
- return `<svg class="spark" viewBox="-2 0 108 40" preserveAspectRatio="none"><defs><linearGradient id="s${i}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".28"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path fill="url(#s${i})" d="${d} V40 H0Z"/><path d="${d}" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"/></svg>`
+ return `<svg class="spark" aria-hidden="true" viewBox="-2 0 110 40" preserveAspectRatio="none"><defs><linearGradient id="s${i}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".28"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path fill="url(#s${i})" d="${d} V40 H0Z"/><path d="${d}" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"/><circle cx="102" cy="${pts.at(-1)[1]}" r="3.5" stroke="#fff" stroke-width="1.7" fill="currentColor"/></svg>`
 }
 function metric(i,name,icon,nums,id,s='',money=false){
  const v=nums.at(-1),prev=nums.at(-2),diff=prev?round((v-prev)/prev*100):null
- return button('goto',id,`<div class="metricName"><i class="paint">${I(icon,18)}</i>${name}</div><div class="metricRow"><strong>${money?'¥ ':''}${fmt(v)}</strong>${!money?'<small>票</small>':''}</div><div class="delta">较昨日 <span class="${diff<0?'down':''}">${diff==null?'—':I(diff<0?'ArrowDownRight':'ArrowUpRight',14)+Math.abs(diff).toFixed(1)+'%'}</span></div>${spark(nums,i)}`,'','card metric '+tones[i],'data-x="'+s+'"')
+ return button('goto',id,`<div class="metricName"><i class="paint">${I(icon,18)}</i>${name}</div><div class="metricRow"><strong>${money?'¥ ':''}${fmt(v)}</strong>${!money?'<small>票</small>':''}</div><div class="delta">较昨日 <span class="${diff==null||diff===0?'flat':diff<0?'down':''}">${diff==null?'—':diff===0?'持平':I(diff<0?'ArrowDownRight':'ArrowUpRight',14)+Math.abs(diff).toFixed(1)+'%'}</span></div>${spark(nums,i)}`,'','card metric '+tones[i],'data-x="'+s+'"')
 }
 const daily=(list,field,n=12,amt='')=>Array.from({length:n},(_,i)=>{let dt=today(n-1-i),r=list.filter(x=>x[field]?.startsWith(dt));return amt?round(sum(r,amt)):r.length})
 function metrics(){
@@ -17,22 +17,22 @@ function metrics(){
 }
 function lineMap(){
  const type=state().route||'全部',tc=rows(12).filter(o=>live(o)&&(type==='全部'||o.业务类型===type))
- const markers=[[524,88,-39,-13],[80,52,-10,-13],[362,208,7,18],[60,56,-2,22],[340,84,8,-10],[268,145,-33,20],[170,102,-23,19],[534,60,8,-7]]
+ const markers=[[524,88,-29,22],[80,52,-10,-13],[362,208,7,18],[60,56,-2,22],[340,84,8,-10],[268,145,-33,20],[170,102,-23,19],[534,60,8,-7]]
  let dest=markers.map((point,n)=>({point,n,count:tc.filter(o=>o.目的地===destinations[n]).length})).filter(a=>a.count)
- const label=(x,y,t,em=false)=>`<text x="${x}" y="${y}" font-size="13" font-weight="${em?700:500}" stroke="#163978" stroke-width="3.2" paint-order="stroke" stroke-linejoin="round" fill="white">${t}</text>`
+ const label=(x,y,t,em=false)=>`<text x="${x}" y="${y}" font-size="13" font-weight="${em?700:500}" stroke="#1656b0" stroke-width="3.2" paint-order="stroke" stroke-linejoin="round" fill="white">${t}</text>`
  const dot=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="9" fill="${c}" opacity=".22"/><circle cx="${x}" cy="${y}" r="4" fill="${c}" stroke="#fff" stroke-width="1.3"/>`
- return `<section class="card map"><div class="maphead"><h3>在途线路 <span class="mapcount">${tc.length} 票</span></h3><div class="segments">${['全部','海运','空运','陆运'].map(t=>button('route',t,t,'',type===t?'on':'')).join('')}</div></div>
+ return `<section class="card map"><div class="maphead"><h3>在途线路 <span class="mapcount">${tc.length} 票</span></h3><div class="segments" role="group" aria-label="运输方式">${['全部','海运','空运','陆运'].map(t=>button('route',t,t,'',type===t?'on':'','aria-pressed="'+(type===t)+'"')).join('')}</div></div>
  <svg class="world" viewBox="0 0 660 246" preserveAspectRatio="xMidYMid meet" aria-label="从深圳出发的在途线路示意图"><defs>
- <pattern id="pixels" width="4.1" height="4.1" patternUnits="userSpaceOnUse"><circle cx="1.8" cy="1.8" r="1.26" fill="#87c3ff" opacity=".56"/></pattern>
+ <pattern id="pixels" width="4.1" height="4.1" patternUnits="userSpaceOnUse"><circle cx="1.8" cy="1.8" r="1.26" fill="#a5daff" opacity=".63"/></pattern>
  <linearGradient id="lume" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#5ce6ff"/><stop offset=".6" stop-color="#d0faff"/><stop offset="1" stop-color="#7ddfff"/></linearGradient>
- <pattern id="grid" width="43" height="40" patternUnits="userSpaceOnUse"><path d="M0 0V40H43" stroke="#a9d5ff" opacity=".12" fill="none"/></pattern></defs>
+ <pattern id="grid" width="43" height="40" patternUnits="userSpaceOnUse"><path d="M0 0V40H43" stroke="#a9d5ff" opacity=".09" fill="none"/></pattern></defs>
  <rect width="700" height="250" fill="url(#grid)"/><path fill="url(#pixels)" fill-rule="evenodd" d="${LAND}"/>
  ${dest.map(({point:[x,y],n})=>{let a=(288+x)/2,b=Math.min(y,108)-[89,55,8,19,27,0,32,57][n]
  let path='M288 108 Q'+a+' '+b+' '+x+' '+y
  return '<path d="'+path+'" stroke="#19caff" opacity=".16" stroke-width="4.7" fill="none"/><path d="'+path+'" stroke="url(#lume)" opacity=".94" stroke-width="1.35" fill="none"/><path class="dash" d="'+path+'" stroke="white" stroke-width="2.3" fill="none" stroke-dasharray="5 135" stroke-linecap="round"/>'}).join('')}
- ${dest.map(({point:[x,y,dx,dy],n,count})=>`<g class="maplink" data-a="city" data-v="${n}" tabindex="0" role="button"><title>${cities[n]} · ${count} 票</title>${dot(x,y,'#4ae2ff')}${label(x+dx,y+dy,cities[n])}<circle cx="${x}" cy="${y}" r="15" fill="transparent"/></g>`).join('')}
+ ${dest.map(({point:[x,y,dx,dy],n,count})=>`<g class="maplink" aria-label="${cities[n]}，在途 ${count} 票" data-a="city" data-v="${n}" tabindex="0" role="button"><title>${cities[n]} · ${count} 票</title>${dot(x,y,'#4ae2ff')}${label(x+dx,y+dy,cities[n])}<circle cx="${x}" cy="${y}" r="17" fill="transparent"/></g>`).join('')}
  <circle cx="288" cy="108" r="14" fill="none" stroke="#ffa836" opacity=".7"/>${dot(288,108,'#ffab3d')}${label(299,126,'深圳',true)}
- </svg><div class="mapfoot"><i></i>起运地 <i></i>目的地</div>${button('goto',12,'在途明细 '+I('ChevronRight',14),'','routelink','data-x="在途"')}</section>`
+ </svg><div class="mapfoot"><i></i>起运地 <i></i>目的地</div>${button('roadList',12,'在途明细 '+I('ChevronRight',14),'','routelink','data-x="在途"')}</section>`
 }
 function todo(){
  let tasks=[[14,'收货待确认','PackageCheck',rows(12).filter(o=>o.收货状态==='待确认').length,'待确认'],[7,'待审核单证','ClipboardCheck',rows(12).filter(o=>o.审单状态==='待审核').length,'待审核'],[11,'待调度取件','Truck',rows(11).filter(o=>o.状态==='待调度').length,'待调度'],[167,'待跟进工单','Headset',rows(167).filter(o=>o.状态==='待跟进').length,'待跟进'],[15,'扣件待处理','CircleAlert',rows(12).filter(o=>o.是否扣件==='是').length,'全部']]
@@ -44,7 +44,7 @@ function notices(){
 function latest(){
  let latest=state().latest||'全部'
  const list=rows(12).filter(o=>latest==='全部'||(latest==='在途'?live(o):o.状态===latest)).slice(0,7)
- return card('最新运单','<div class="scroll"><table class="latest"><thead><tr>'+arr('运单号 客户名称 目的地 运输方式 件数 状态').map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+list.map(o=>`<tr data-a="order" data-v="${o._id}"><td class="link">${h(o.运单号)}</td><td>${h(o.客户名称)}</td><td>${h(o.目的地)}</td><td>${I(o.业务类型==='海运'?'Ship':o.业务类型==='空运'?'Plane':'Truck',15)} ${h(o.业务类型)}</td><td>${h(o.件数)}</td><td>${badge(o.状态)}</td></tr>`).join('')+'</tbody></table></div>'+(!list.length?empty():''),'<div class="latestpick">'+['全部','在途','已签收'].map(t=>button('latest',t,t,'',latest===t?'on':'')).join('')+'</div>'+jump(12,'查看全部',null,'textlink','全部'))
+ return card('最新运单','<div class="scroll"><table class="latest"><thead><tr>'+arr('运单号 客户名称 目的地 运输方式 件数 状态').map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+list.map(o=>`<tr data-a="order" data-v="${o._id}"><td class="link">${button('order',o._id,h(o.运单号),'','textlink')}</td><td>${h(o.客户名称)}</td><td>${h(o.目的地)}</td><td>${I(o.业务类型==='海运'?'Ship':o.业务类型==='空运'?'Plane':'Truck',15)} ${h(o.业务类型)}</td><td>${h(o.件数)}</td><td>${badge(o.状态)}</td></tr>`).join('')+'</tbody></table></div>'+(!list.length?empty():''),'<div class="latestpick">'+['全部','在途','已签收'].map(t=>button('latest',t,t,'',latest===t?'on':'','aria-pressed="'+(latest===t)+'"')).join('')+'</div>'+jump(12,'查看全部',null,'textlink','全部'))
 }
 function quick(ids=[1,10,68,20,8,167,25,141]){
  return card('快捷操作','<div class="quick">'+ids.map((id,i)=>button('goto',id,'<i class="paint '+tones[[0,1,3,2,5,4,0,1][i%8]]+'">'+I(actIcon[id]||'Star',20)+'</i>'+(id===1?'扫描入库':meta[id].name))).join('')+'</div>',jump(-1,'流程导航',null,'textlink'))

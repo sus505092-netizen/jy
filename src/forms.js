@@ -94,7 +94,7 @@ function special(id){
  if([1,36].includes(id)){
  const scene=scanName(id).includes(p)?p:'收货入库'
  const config=db.settings['扫描'+id+scene]||{},log=rows(id===1?3:37)
- return top+'<section class="card">'+tabsOf(scanName(id),scene)+'<div class="formpad">'+saveWrap('<div class="scanbar">'+I('ScanLine',28)+input('单号',way,'扫描或输入单号，按 Enter 确认','text','id="scanInput" required')+submitBtn(scene,'ScanBarcode')+'</div>'+fg('仓库 批次号 '+dims+' '+(({'打包/板':'包/板号','装柜清点':'柜号','装舱清点':'订舱号',扣件:'扣件内容',滞留:'滞留原因',绑单:'转单号',分拣:'分拣码',退返客户:'退件原因'})[scene]||'')+' 备注',{仓库:config.默认仓库||v.仓库,材重系数:6000,...s.scan},['仓库']))+'</div></section><br>'+card('最近扫描',miniTable(log.slice(0,12),arr('扫描单号 场景 仓库 操作人 操作时间 详情')),jump(id===1?3:37,'查看全部',null,'textlink'))
+ return top+'<section class="card">'+tabsOf(scanName(id),scene)+'<div class="formpad">'+saveWrap('<div class="scanbar">'+I('ScanLine',28)+input('单号',way,'扫描或输入单号，按 Enter 确认','text','id="scanInput" aria-label="扫描或输入单号" required')+submitBtn(scene,'ScanBarcode')+'</div>'+fg('仓库 批次号 '+dims+' '+(({'打包/板':'包/板号','装柜清点':'柜号','装舱清点':'订舱号',扣件:'扣件内容',滞留:'滞留原因',绑单:'转单号',分拣:'分拣码',退返客户:'退件原因'})[scene]||'')+' 备注',{仓库:config.默认仓库||v.仓库,材重系数:6000,...s.scan},['仓库']))+'</div></section><br>'+card('最近扫描',miniTable(log.slice(0,12),arr('扫描单号 场景 仓库 操作人 操作时间 详情')),jump(id===1?3:37,'查看全部',null,'textlink'))
  }
  if(id===10||id===2||id===6){
  const paper=id===6,receive=id===2,cap=paper?'保存制单':receive?'确认收货':'确认下单'
